@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🐨 無尾熊學習手札｜情境感應連續繪本</title>
+  <style>
+    :root {
+      --desk-bg: #dfd3c3;
+      --desk-pattern: #d5c6b3;
+      --cover-leather: #5c4033;
+      --cover-border: #3e2a21;
+      --paper-left: #fcf8f0;
+      --paper-right: #fffdf8;
+      --paper-line: #e6dec8;
+      --ink: #3b3028;
+      --ink-muted: #7a6b5d;
+      --accent-green: #588157;
+      --accent-amber: #d97706;
+      --accent-rose: #c94a4a;
+      --accent-blue: #3b6998;
+      --gold: #d4a373;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--desk-bg);
+      background-image: radial-gradient(var(--desk-pattern) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 48px;
+    }
+
+    .desk-toolbar {
+      max-width: 1020px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      background: rgba(255, 252, 245, 0.95);
+      border: 1px solid #cbbba0;
+      border-radius: 14px;
+      padding: 10px 16px;
+      box-shadow: 0 4px 12px rgba(62, 42, 33, 0.08);
+    }
+
+    .book-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cover-leather);
+    }
+
+    .time-pill {
+      font-size: 0.78rem;
+      background: #efe6d5;
+      color: #5c4033;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .prop-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .prop-btn {
+      background: #f5efe2;
+      border: 1px solid #cbbba0;
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .prop-btn.active {
+      background: var(--cover-leather);
+      color: #fff;
+      border-color: var(--cover-leather);
+    }
+
+    .prop-btn.import-btn {
+      background: #e6f0e6;
+      border-color: var(--accent-green);
+      color: #2f5233;
+      font-weight: 800;
+    }
+
+    .prop-btn.import-btn:hover {
+      background: var(--accent-green);
+      color: #fff;
+    }
+
+    .book-cover {
+      max-width: 1020px;
+      width: 100%;
+      background: var(--cover-leather);
+      border: 4px solid var(--cover-border);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 20px 45px rgba(45, 30, 22, 0.28);
+      position: relative;
+    }
+
+    .chapter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0 12px;
+      margin-bottom: -2px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .tab-btn {
+      background: #e9dec9;
+      border: 1px solid #bfa988;
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--paper-left);
+      color: var(--cover-leather);
+      transform: translateY(-3px);
+    }
+
+    .book-spread {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--paper-left);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .book-spread::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 36px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(60,40,25,0.12) 45%, rgba(35,22,12,0.22) 50%, rgba(60,40,25,0.12) 55%, rgba(0,0,0,0) 100%);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .ribbon-bookmark {
+      position: absolute;
+      top: -6px; right: 34px;
+      width: 24px; height: 76px;
+      background: #c94a4a;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+      z-index: 6;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .ribbon-bookmark.hidden {
+      transform: translateY(-90px);
+      opacity: 0;
+    }
+
+    .page-left {
+      background: var(--paper-left);
+      padding: 22px 26px 20px 22px;
+      border-right: 1px dashed #d6cbb5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .page-left.lamp-on {
+      background: radial-gradient(circle at 50% 42%, #fff8dc 0%, #f7ebd2 75%, #efe0c2 100%);
+    }
+
+    .page-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--paper-line);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chapter-label { font-size: 0.85rem; font-weight: 800; color: var(--accent-blue); }
+    .page-number { font-size: 0.82rem; color: var(--ink-muted); font-family: Georgia, serif; font-style: italic; }
+
+    .illustration-frame {
+      background: #ffffff;
+      border: 1px solid #dfd5c0;
+      border-radius: 14px;
+      padding: 14px 14px 16px;
+      box-shadow: 0 6px 16px rgba(70, 50, 30, 0.08);
+      position: relative;
+      margin: 4px auto 12px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .washi-tape {
+      position: absolute;
+      top: -10px; left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 96px; height: 22px;
+      background: rgba(212, 163, 115, 0.6);
+      z-index: 2;
+    }
+
+    .gif-viewport {
+      width: 100%;
+      height: 230px;
+      background: #1b2220;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .gif-viewport.light-paper { background: #ffffff; }
+
+    .gif-viewport img {
+      max-width: 94%;
+      max-height: 94%;
+      object-fit: contain;
+    }
+
+    .gif-viewport:not(.light-paper) img.has-black-bg {
+      mix-blend-mode: lighten;
+    }
+
+    /* 找不到圖片時的友善提示框 */
+    .missing-guide {
+      position: absolute;
+      inset: 12px;
+      background: rgba(255, 250, 240, 0.96);
+      border: 2px dashed #d97706;
+      border-radius: 10px;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 4;
+      gap: 8px;
+    }
+
+    .missing-guide.show { display: flex; }
+    .missing-guide p { font-size: 0.82rem; color: #5c4033; line-height: 1.45; }
+
+    .glasses-overlay {
+      position: absolute;
+      top: 29%; left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 3;
+    }
+
+    .glasses-overlay.hidden { opacity: 0; }
+
+    .desk-book-prop {
+      position: absolute;
+      bottom: 8px; left: 10px;
+      background: rgba(255, 248, 225, 0.94);
+      border: 1px solid #d4a373;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #5c4033;
+      z-index: 3;
+    }
+
+    .mini-book-badge {
+      position: absolute;
+      bottom: 8px; right: 10px;
+      background: #fff3cd;
+      border: 1px solid #e6c875;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #7c5812;
+      z-index: 3;
+    }
+
+    .story-caption-box {
+      background: #f7f1e3;
+      border-left: 4px solid var(--gold);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 10px;
+    }
+
+    .story-title { font-weight: 800; font-size: 0.96rem; margin-bottom: 4px; color: var(--cover-leather); }
+    .story-desc { font-size: 0.84rem; line-height: 1.5; color: var(--ink-muted); }
+
+    .page-flip-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--paper-line);
+    }
+
+    .flip-btn {
+      background: #efe6d5;
+      border: 1px solid #cbbba0;
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .page-right {
+      background-color: var(--paper-right);
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, #efe9d8 28px);
+      padding: 22px 22px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stats-strip, .note-module {
+      background: rgba(255, 253, 248, 0.96);
+      border: 1px solid #dfd5c0;
+      border-radius: 12px;
+      padding: 11px 14px;
+    }
+
+    .badges-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+    .badge-lv { background: #e6f0e6; color: var(--accent-green); }
+    .badge-food { background: #fef3c7; color: #92400e; }
+
+    .bars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .bar-box span { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #ebe4d5; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 50%; transition: width 0.3s ease; }
+
+    .note-module h3 { font-size: 0.93rem; margin-bottom: 5px; color: var(--cover-leather); }
+    .note-module p { font-size: 0.79rem; color: var(--ink-muted); margin-bottom: 8px; line-height: 1.4; }
+
+    .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .timer-clock { font-size: 1.65rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .action-group { display: flex; gap: 6px; align-items: center; }
+
+    input[type="number"] {
+      width: 62px; padding: 6px 8px;
+      border: 1px solid #cbbba0; border-radius: 8px;
+      font-size: 0.88rem; background: #fff;
+    }
+
+    .btn {
+      border: none; border-radius: 8px;
+      padding: 7px 11px; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-green { background: var(--accent-green); color: #fff; }
+    .btn-red { background: var(--accent-rose); color: #fff; }
+    .btn-amber { background: var(--accent-amber); color: #fff; flex: 1; }
+    .btn-blue { background: var(--accent-blue); color: #fff; flex: 1; }
+    .care-buttons { display: flex; gap: 8px; }
+
+    .preview-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      background: #f5efe2; border: 1px solid #dfd5c0;
+      border-radius: 10px; padding: 8px 10px; font-size: 0.78rem;
+    }
+
+    .mini-trigger {
+      background: #fff; border: 1px solid #cbbba0;
+      border-radius: 6px; padding: 3px 8px; font-size: 0.76rem; cursor: pointer;
+    }
+
+    .journal-log {
+      background: rgba(252, 248, 240, 0.96);
+      border: 1px dashed #cbbba0;
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .journal-log h4 { font-size: 0.8rem; margin-bottom: 5px; color: var(--ink-muted); }
+    .journal-log ul { list-style: none; max-height: 82px; overflow-y: auto; font-size: 0.77rem; }
+    .journal-log li { padding: 3px 0; border-bottom: 1px dotted #dfd5c0; }
+
+    @media (max-width: 840px) {
+      .book-spread { grid-template-columns: 1fr; }
+      .book-spread::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 隱藏的檔案選擇器，支援一次多選所有 GIF/JPG -->
+  <input type="file" id="gifFilePicker" accept="image/*" multiple style="display:none;" />
+
+  <div class="desk-toolbar">
+    <div class="book-title">
+      📖 無尾熊學習手札
+      <span class="time-pill" id="timePeriodBadge">☀️ 日間閱讀時段</span>
+    </div>
+    <div class="prop-toggles">
+      <button class="prop-btn import-btn" id="importGifBtn">📂 匯入我的 GIF 圖檔</button>
+      <button class="prop-btn active" id="toggleGlassesBtn">👓 學霸眼鏡</button>
+      <button class="prop-btn active" id="toggleRibbonBtn">🔖 書籤</button>
+      <button class="prop-btn active" id="toggleBgBtn">🖍️ 黑板融合</button>
+      <button class="prop-btn" id="toggleLampBtn">💡 閱讀燈</button>
+      <button class="prop-btn" id="resetBtn">🔄 重設</button>
+    </div>
+  </div>
+
+  <div class="book-cover">
+    <div class="chapter-tabs" id="chapterTabs"></div>
+
+    <div class="book-spread">
+      <div class="ribbon-bookmark" id="ribbonBookmark"></div>
+
+      <section class="page-left" id="pageLeft">
+        <div>
+          <div class="page-header-row">
+            <span class="chapter-label" id="chapterLabel">CHAPTER 01｜書桌暖身篇</span>
+            <span class="page-number" id="pageNumber">Page 1 / 7</span>
+          </div>
+
+          <div class="illustration-frame" id="illustrationFrame">
+            <div class="washi-tape"></div>
+            <div class="gif-viewport" id="gifViewport" title="點擊無尾熊互動！">
+              <img id="koalaImg" src="搖擺.gif" alt="無尾熊動態插畫" class="has-black-bg" />
+
+              <!-- 找不到同資料夾圖檔時的引導提示 -->
+              <div class="missing-guide" id="missingGuide">
+                <p><strong>找不到圖檔：</strong><span id="missingFileName"></span><br/>請確認圖檔與本網頁放在同一個資料夾，或直接點下方按鈕選取你的 GIF 檔！</p>
+                <button class="btn btn-green" id="inlineImportBtn">📂 立刻選取 7 張無尾熊圖檔</button>
+              </div>
+
+              <svg class="glasses-overlay" id="glassesOverlay" viewBox="0 0 200 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="58" cy="36" r="25" stroke="#d4a373" stroke-width="5" fill="rgba(255,255,255,0.16)"/>
+                <circle cx="142" cy="36" r="25" stroke="#d4a373" stroke-width="5" fill="rgba(255,255,255,0.16)"/>
+                <path d="M83 34 Q100 24 117 34" stroke="#d4a373" stroke-width="5" stroke-linecap="round"/>
+                <path d="M14 28 L33 34" stroke="#d4a373" stroke-width="4" stroke-linecap="round"/>
+                <path d="M186 28 L167 34" stroke="#d4a373" stroke-width="4" stroke-linecap="round"/>
+                <path d="M44 24 L52 18" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                <path d="M128 24 L136 18" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+
+              <div class="desk-book-prop">📖 學習筆記</div>
+              <div class="mini-book-badge" id="miniBookBadge">📚 伴讀中</div>
+            </div>
+          </div>
+
+          <div class="story-caption-box">
+            <div class="story-title" id="storyTitle">第 1 頁：悠閒搖擺伴讀中</div>
+            <div class="story-desc" id="storyDesc">無尾熊戴著小眼鏡在書桌前輕輕搖擺，準備陪你展開今天的專注閱讀計畫！</div>
+          </div>
+        </div>
+
+        <div class="page-flip-controls">
+          <button class="flip-btn" id="prevPageBtn">◀ 上一頁</button>
+          <button class="flip-btn" id="autoSyncBtn">📌 回到目前情境</button>
+          <button class="flip-btn" id="nextPageBtn">下一頁 ▶</button>
+        </div>
+      </section>
+
+      <section class="page-right">
+        <div class="stats-strip">
+          <div class="badges-row">
+            <span class="badge badge-lv" id="levelBadge">Lv.1 見習書蟲無尾熊</span>
+            <span class="badge badge-food" id="foodBadge">🌿 尤加利葉飼料：2</span>
+          </div>
+          <div class="bars-grid">
+            <div class="bar-box">
+              <span><em>經驗 EXP</em><i id="expText">0/100</i></span>
+              <div class="bar-track"><div class="bar-fill" id="expBar" style="background:#3b6998;"></div></div>
+            </div>
+            <div class="bar-box">
+              <span><em>飽食度</em><i id="hungerText">80/100</i></span>
+              <div class="bar-track"><div class="bar-fill" id="hungerBar" style="background:#588157;"></div></div>
+            </div>
+            <div class="bar-box">
+              <span><em>心情值</em><i id="moodText">80/100</i></span>
+              <div class="bar-track"><div class="bar-fill" id="moodBar" style="background:#d97706;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note-module">
+          <h3>⏱️ 模組一：專注學習計時（切換分頁即視為分心）</h3>
+          <p>倒數期間無尾熊會進入「抱枕頭安靜陪讀」模式；若中途跳出分頁則會氣噗噗抱胸生氣！</p>
+          <div class="timer-row">
+            <div class="timer-clock" id="timerDisplay">30:00</div>
+            <div class="action-group">
+              <input type="number" id="minutesInput" min="1" max="180" value="30" />
+              <button class="btn btn-green" id="startStudyBtn">翻開書本專注</button>
+              <button class="btn btn-red" id="giveUpBtn" disabled>合書放棄</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="note-module">
+          <h3>🌿 模組二＆三：餵食尤加利葉與互動玩耍</h3>
+          <p>飽食度低於 35 時會摸著肚子喊餓；餵食後會抱著尤加利葉開心大吃！</p>
+          <div class="care-buttons">
+            <button class="btn btn-amber" id="feedBtn">🌿 餵食尤加利葉 (+25飽食)</button>
+            <button class="btn btn-blue" id="playBtn">👓 互動玩耍 (+15心情)</button>
+          </div>
+        </div>
+
+        <div class="preview-strip">
+          <span><strong>🎬 情境試播：</strong></span>
+          <button class="mini-trigger" data-sim="studying">讀書中</button>
+          <button class="mini-trigger" data-sim="happy">完成/開心</button>
+          <button class="mini-trigger" data-sim="eating">餵食吃飽</button>
+          <button class="mini-trigger" data-sim="hungry">肚子餓</button>
+          <button class="mini-trigger" data-sim="mad">分心生氣</button>
+        </div>
+
+        <div class="journal-log">
+          <h4>🖋️ 手札養成紀錄</h4>
+          <ul id="logList"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const BOOK_PAGES = [
+      {
+        key: "idle",
+        tab: "1.搖擺",
+        chapter: "CHAPTER 01｜日常伴讀篇",
+        title: "第 1 頁：悠閒搖擺伴讀中",
+        desc: "白天精神飽滿的無尾熊站在書桌旁輕輕搖擺，等著陪你翻開書本開始專注！",
+        badge: "📚 精神滿滿",
+        keywords: ["搖擺"],
+        primaryFile: "搖擺.gif",
+        fallbackFile: "搖擺.jpg",
+        hasBlackBg: true
+      },
+      {
+        key: "studying",
+        tab: "2.專注/夜讀",
+        chapter: "CHAPTER 02｜沉浸陪讀篇",
+        title: "第 2 頁：抱著枕頭與葉子安靜陪讀",
+        desc: "專注倒數中（或深夜讀書時段），無尾熊抱著小枕頭與尤加利葉靜靜陪在你身邊。",
+        badge: "💤 靜音陪讀",
+        keywords: ["睡覺", "sleep"],
+        primaryFile: "睡覺.gif",
+        fallbackFile: "睡覺.jpg",
+        hasBlackBg: true
+      },
+      {
+        key: "happy",
+        tab: "3.開心",
+        chapter: "CHAPTER 03｜成就達成篇",
+        title: "第 3 頁：太棒了！開心微笑揮手",
+        desc: "順利完成專注目標或陪牠玩耍互動，無尾熊露出甜甜笑容為你喝采！",
+        badge: "✨ 心情超好",
+        keywords: ["開心", "happy"],
+        primaryFile: "開心.gif",
+        fallbackFile: "開心.jpg",
+        hasBlackBg: true
+      },
+      {
+        key: "eating",
+        tab: "4.吃飽",
+        chapter: "CHAPTER 04｜點心補給篇",
+        title: "第 4 頁：抱著尤加利葉幸福進食",
+        desc: "用專注賺來的飼料餵飽無尾熊，雙眼閃閃發亮地大口享用新鮮尤加利葉！",
+        badge: "🌿 吃飽喝足",
+        keywords: ["吃飽", "eat"],
+        primaryFile: "吃飽.gif",
+        fallbackFile: "吃飽.jpg",
+        hasBlackBg: true
+      },
+      {
+        key: "hungry",
+        tab: "5.飢餓",
+        chapter: "CHAPTER 05｜肚子咕嚕篇",
+        title: "第 5 頁：摸著肚子喊餓囉",
+        desc: "隨著時間流逝飽食度下降了，無尾熊摸著咕嚕叫的肚子提醒你該餵食啦！",
+        badge: "🍽️ 肚子餓了",
+        keywords: ["飢餓", "餓", "hungry"],
+        primaryFile: "飢餓.gif",
+        fallbackFile: "飢餓.jpg",
+        hasBlackBg: false
+      },
+      {
+        key: "mad",
+        tab: "6.生氣",
+        chapter: "CHAPTER 06｜分心警告篇",
+        title: "第 6 頁：雙手抱胸氣噗噗！",
+        desc: "專注期間偷滑手機或切換分頁被抓包啦！無尾熊雙手抱胸生氣地盯著你。",
+        badge: "💢 專注失敗",
+        keywords: ["mad", "生氣", "angry"],
+        primaryFile: "mad.gif",
+        fallbackFile: "mad.jpg",
+        hasBlackBg: true
+      },
+      {
+        key: "special",
+        tab: "7.彩蛋",
+        chapter: "CHAPTER 07｜特別紀念篇",
+        title: "第 7 頁：手札特別紀念動作",
+        desc: "升級或達成連續專注時的限定彩蛋頁面，記錄你與無尾熊共同成長的每一步。",
+        badge: "🌟 升級珍藏",
+        keywords: ["未命名", "untitled", "special"],
+        primaryFile: "未命名-2.gif",
+        fallbackFile: "開心.gif",
+        hasBlackBg: true
+      }
+    ];
+
+    // 儲存使用者手動匯入的本機 Blob URL 對應表
+    const uploadedUrlMap = {};
+
+    const STORAGE_KEY = "koala_storybook_smart_v3";
+    const defaultState = {
+      level: 1, exp: 0, hunger: 80, mood: 80, food: 2,
+      logs: ["翻開了無尾熊學習手札！若圖片未顯示，可點擊上方「匯入我的 GIF 圖檔」。"]
+    };
+
+    let state = loadState();
+    let currentPageIndex = 0;
+    let isManualBrowsing = false;
+    let isStudying = false;
+    let remainingSeconds = 30 * 60;
+    let activeStudyMinutes = 30;
+    let countdownInterval = null;
+    let tempStateTimer = null;
+    let tempPageKey = null;
+    let useBlackboardBg = true;
+
+    const els = {
+      gifFilePicker: document.getElementById("gifFilePicker"),
+      importGifBtn: document.getElementById("importGifBtn"),
+      inlineImportBtn: document.getElementById("inlineImportBtn"),
+      missingGuide: document.getElementById("missingGuide"),
+      missingFileName: document.getElementById("missingFileName"),
+      timePeriodBadge: document.getElementById("timePeriodBadge"),
+      chapterTabs: document.getElementById("chapterTabs"),
+      chapterLabel: document.getElementById("chapterLabel"),
+      pageNumber: document.getElementById("pageNumber"),
+      koalaImg: document.getElementById("koalaImg"),
+      gifViewport: document.getElementById("gifViewport"),
+      glassesOverlay: document.getElementById("glassesOverlay"),
+      miniBookBadge: document.getElementById("miniBookBadge"),
+      storyTitle: document.getElementById("storyTitle"),
+      storyDesc: document.getElementById("storyDesc"),
+      prevPageBtn: document.getElementById("prevPageBtn"),
+      nextPageBtn: document.getElementById("nextPageBtn"),
+      autoSyncBtn: document.getElementById("autoSyncBtn"),
+      toggleGlassesBtn: document.getElementById("toggleGlassesBtn"),
+      toggleRibbonBtn: document.getElementById("toggleRibbonBtn"),
+      toggleBgBtn: document.getElementById("toggleBgBtn"),
+      toggleLampBtn: document.getElementById("toggleLampBtn"),
+      ribbonBookmark: document.getElementById("ribbonBookmark"),
+      pageLeft: document.getElementById("pageLeft"),
+      levelBadge: document.getElementById("levelBadge"),
+      foodBadge: document.getElementById("foodBadge"),
+      expText: document.getElementById("expText"),
+      hungerText: document.getElementById("hungerText"),
+      moodText: document.getElementById("moodText"),
+      expBar: document.getElementById("expBar"),
+      hungerBar: document.getElementById("hungerBar"),
+      moodBar: document.getElementById("moodBar"),
+      timerDisplay: document.getElementById("timerDisplay"),
+      minutesInput: document.getElementById("minutesInput"),
+      startStudyBtn: document.getElementById("startStudyBtn"),
+      giveUpBtn: document.getElementById("giveUpBtn"),
+      feedBtn: document.getElementById("feedBtn"),
+      playBtn: document.getElementById("playBtn"),
+      logList: document.getElementById("logList"),
+      resetBtn: document.getElementById("resetBtn")
+    };
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function expNeeded(lv) { return lv * 100; }
+    function isNightStudyTime() {
+      const h = new Date().getHours();
+      return h >= 23 || h < 5;
+    }
+
+    function updateTimePeriodUI() {
+      if (isNightStudyTime()) {
+        els.timePeriodBadge.textContent = "🌙 深夜伴讀時段（無尾熊愛睏中）";
+        els.pageLeft.classList.add("lamp-on");
+        els.toggleLampBtn.classList.add("active");
+      } else {
+        els.timePeriodBadge.textContent = "☀️ 日間閱讀時段";
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch { return { ...defaultState }; }
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function addLog(msg) {
+      const t = new Date().toTimeString().slice(0, 5);
+      state.logs.unshift(`[${t}] ${msg}`);
+      if (state.logs.length > 25) state.logs.pop();
+      saveState();
+      renderLogs();
+    }
+
+    // 處理使用者透過按鈕手動匯入的多張 GIF 檔案
+    function openFilePicker() { els.gifFilePicker.click(); }
+    els.importGifBtn.addEventListener("click", openFilePicker);
+    els.inlineImportBtn.addEventListener("click", openFilePicker);
+
+    els.gifFilePicker.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      let matchedCount = 0;
+      files.forEach((file) => {
+        const lowerName = file.name.toLowerCase();
+        const blobUrl = URL.createObjectURL(file);
+
+        BOOK_PAGES.forEach((page) => {
+          if (page.keywords.some((kw) => lowerName.includes(kw.toLowerCase()))) {
+            uploadedUrlMap[page.key] = blobUrl;
+            matchedCount++;
+          }
+        });
+      });
+
+      addLog(`📂 成功匯入 ${files.length} 個圖檔，已自動配對 ${matchedCount} 個無尾熊情境頁面！`);
+      showBookPage(currentPageIndex);
+    });
+
+    function initTabs() {
+      els.chapterTabs.innerHTML = BOOK_PAGES.map(
+        (p, idx) => `<button class="tab-btn" data-idx="${idx}">${p.tab}</button>`
+      ).join("");
+
+      els.chapterTabs.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          isManualBrowsing = true;
+          showBookPage(Number(btn.dataset.idx));
+        });
+      });
+    }
+
+    function setKoalaImage(page) {
+      els.missingGuide.classList.remove("show");
+      els.koalaImg.style.display = "block";
+
+      // 1. 優先使用剛手動匯入的檔案
+      if (uploadedUrlMap[page.key]) {
+        els.koalaImg.onerror = null;
+        els.koalaImg.src = uploadedUrlMap[page.key];
+      } else {
+        // 2. 否則嘗試載入同資料夾的 .gif -> 備援 .jpg -> 顯示友善提示
+        let triedFallback = false;
+        els.koalaImg.onerror = () => {
+          if (!triedFallback && page.fallbackFile !== page.primaryFile) {
+            triedFallback = true;
+            els.koalaImg.src = "./" + page.fallbackFile;
+          } else {
+            els.koalaImg.style.display = "none";
+            els.missingFileName.textContent = page.primaryFile;
+            els.missingGuide.classList.add("show");
+          }
+        };
+        els.koalaImg.src = "./" + page.primaryFile;
+      }
+
+      els.koalaImg.classList.toggle("has-black-bg", page.hasBlackBg);
+      if (!page.hasBlackBg) {
+        els.gifViewport.classList.add("light-paper");
+      } else {
+        els.gifViewport.classList.toggle("light-paper", !useBlackboardBg);
+      }
+    }
+
+    function showBookPage(index) {
+      currentPageIndex = (index + BOOK_PAGES.length) % BOOK_PAGES.length;
+      const page = BOOK_PAGES[currentPageIndex];
+
+      els.chapterLabel.textContent = page.chapter;
+      els.pageNumber.textContent = `Page ${currentPageIndex + 1} / ${BOOK_PAGES.length}`;
+      setKoalaImage(page);
+      els.miniBookBadge.textContent = page.badge;
+      els.storyTitle.textContent = page.title;
+      els.storyDesc.textContent = page.desc;
+
+      els.chapterTabs.querySelectorAll(".tab-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === currentPageIndex);
+      });
+    }
+
+    function syncPageToContext() {
+      if (isManualBrowsing) return;
+
+      let targetKey = "idle";
+      if (isStudying) targetKey = "studying";
+      else if (tempPageKey) targetKey = tempPageKey;
+      else if (state.hunger < 35) targetKey = "hungry";
+      else if (state.mood < 30) targetKey = "mad";
+      else if (isNightStudyTime()) targetKey = "studying";
+
+      const idx = BOOK_PAGES.findIndex((p) => p.key === targetKey);
+      if (idx !== -1) showBookPage(idx);
+    }
+
+    function triggerTemporaryScene(key, duration = 4000) {
+      isManualBrowsing = false;
+      tempPageKey = key;
+      syncPageToContext();
+
+      if (tempStateTimer) clearTimeout(tempStateTimer);
+      tempStateTimer = setTimeout(() => {
+        tempPageKey = null;
+        tempStateTimer = null;
+        syncPageToContext();
+      }, duration);
+    }
+
+    function renderMeters() {
+      const need = expNeeded(state.level);
+      els.levelBadge.textContent = `Lv.${state.level} 見習書蟲無尾熊`;
+      els.foodBadge.textContent = `🌿 尤加利葉飼料：${state.food}`;
+      els.expText.textContent = `${state.exp}/${need}`;
+      els.expBar.style.width = `${clamp((state.exp / need) * 100, 0, 100)}%`;
+      els.hungerText.textContent = `${state.hunger}/100`;
+      els.hungerBar.style.width = `${clamp(state.hunger, 0, 100)}%`;
+      els.moodText.textContent = `${state.mood}/100`;
+      els.moodBar.style.width = `${clamp(state.mood, 0, 100)}%`;
+
+      els.feedBtn.disabled = isStudying || state.food <= 0 || state.hunger >= 100;
+      els.playBtn.disabled = isStudying;
+      els.minutesInput.disabled = isStudying;
+      els.startStudyBtn.disabled = isStudying;
+      els.giveUpBtn.disabled = !isStudying;
+    }
+
+    function renderTimer() {
+      const sec = isStudying
+        ? remainingSeconds
+        : clamp(parseInt(els.minutesInput.value, 10) || 30, 1, 180) * 60;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      els.timerDisplay.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function renderLogs() {
+      els.logList.innerHTML = state.logs.map((l) => `<li>${l}</li>`).join("");
+    }
+
+    function addExp(amount) {
+      state.exp += amount;
+      let leveledUp = false;
+      while (state.exp >= expNeeded(state.level)) {
+        state.exp -= expNeeded(state.level);
+        state.level += 1;
+        leveledUp = true;
+        addLog(`🎉 升級啦！無尾熊晉升為 Lv.${state.level} 博學無尾熊！`);
+      }
+      return leveledUp;
+    }
+
+    function startStudy() {
+      if (isStudying) return;
+      const mins = clamp(parseInt(els.minutesInput.value, 10) || 30, 1, 180);
+      els.minutesInput.value = mins;
+      activeStudyMinutes = mins;
+      remainingSeconds = mins * 60;
+      isStudying = true;
+      isManualBrowsing = false;
+      tempPageKey = null;
+      if (tempStateTimer) clearTimeout(tempStateTimer);
+
+      addLog(`📖 開始專注 ${mins} 分鐘，無尾熊抱著枕頭陪你一起努力！`);
+      renderMeters();
+      renderTimer();
+      syncPageToContext();
+
+      countdownInterval = setInterval(() => {
+        remainingSeconds -= 1;
+        renderTimer();
+        if (remainingSeconds <= 0) completeStudy();
+      }, 1000);
+    }
+
+    function completeStudy() {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+      isStudying = false;
+
+      const gainedExp = Math.max(15, Math.round(activeStudyMinutes * 1.5));
+      const gainedFood = Math.max(1, Math.floor(activeStudyMinutes / 30));
+      const leveledUp = addExp(gainedExp);
+      state.food += gainedFood;
+      state.mood = clamp(state.mood + 10, 0, 100);
+      saveState();
+
+      addLog(`✅ 完成 ${activeStudyMinutes} 分鐘專注！獲得 +${gainedExp} EXP、+${gainedFood} 尤加利葉。`);
+      renderMeters();
+      renderTimer();
+      triggerTemporaryScene(leveledUp ? "special" : "happy", 5000);
+    }
+
+    function failStudy(reason) {
+      if (!isStudying) return;
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+      isStudying = false;
+
+      state.mood = clamp(state.mood - 15, 0, 100);
+      saveState();
+
+      addLog(`⚠️ 專注中斷（${reason}）：無尾熊雙手抱胸生氣了，心情 -15！`);
+      renderMeters();
+      renderTimer();
+      triggerTemporaryScene("mad", 5000);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (isStudying && document.hidden) failStudy("離開書本視窗/切換分頁");
+    });
+
+    els.prevPageBtn.addEventListener("click", () => {
+      isManualBrowsing = true;
+      showBookPage(currentPageIndex - 1);
+    });
+
+    els.nextPageBtn.addEventListener("click", () => {
+      isManualBrowsing = true;
+      showBookPage(currentPageIndex + 1);
+    });
+
+    els.autoSyncBtn.addEventListener("click", () => {
+      isManualBrowsing = false;
+      syncPageToContext();
+    });
+
+    els.toggleGlassesBtn.addEventListener("click", () => {
+      els.toggleGlassesBtn.classList.toggle("active");
+      els.glassesOverlay.classList.toggle("hidden");
+    });
+
+    els.toggleRibbonBtn.addEventListener("click", () => {
+      els.toggleRibbonBtn.classList.toggle("active");
+      els.ribbonBookmark.classList.toggle("hidden");
+    });
+
+    els.toggleBgBtn.addEventListener("click", () => {
+      useBlackboardBg = !useBlackboardBg;
+      els.toggleBgBtn.classList.toggle("active", useBlackboardBg);
+      const page = BOOK_PAGES[currentPageIndex];
+      if (page.hasBlackBg) {
+        els.gifViewport.classList.toggle("light-paper", !useBlackboardBg);
+      }
+    });
+
+    els.toggleLampBtn.addEventListener("click", () => {
+      els.toggleLampBtn.classList.toggle("active");
+      els.pageLeft.classList.toggle("lamp-on");
+    });
+
+    els.feedBtn.addEventListener("click", () => {
+      if (isStudying || state.food <= 0 || state.hunger >= 100) return;
+      state.food -= 1;
+      state.hunger = clamp(state.hunger + 25, 0, 100);
+      state.mood = clamp(state.mood + 5, 0, 100);
+      saveState();
+      addLog("🌿 餵食尤加利葉：無尾熊開心抱著葉子吃飽飽（飽食 +25）！");
+      renderMeters();
+      triggerTemporaryScene("eating", 4200);
+    });
+
+    function playWithKoala() {
+      if (isStudying) return;
+      state.mood = clamp(state.mood + 15, 0, 100);
+      saveState();
+      addLog("👓 陪無尾熊玩耍互動：無尾熊開心微笑（心情 +15）！");
+      renderMeters();
+      triggerTemporaryScene("happy", 3800);
+    }
+
+    els.playBtn.addEventListener("click", playWithKoala);
+    els.koalaImg.addEventListener("click", playWithKoala);
+
+    els.startStudyBtn.addEventListener("click", startStudy);
+    els.giveUpBtn.addEventListener("click", () => failStudy("主動合上書本放棄"));
+    els.minutesInput.addEventListener("input", () => { if (!isStudying) renderTimer(); });
+
+    document.querySelectorAll(".mini-trigger").forEach((btn) => {
+      btn.addEventListener("click", () => triggerTemporaryScene(btn.dataset.sim, 4000));
+    });
+
+    setInterval(() => {
+      updateTimePeriodUI();
+      if (state.hunger > 0) {
+        state.hunger = clamp(state.hunger - 2, 0, 100);
+        saveState();
+        renderMeters();
+        syncPageToContext();
+      }
+    }, 60000);
+
+    els.resetBtn.addEventListener("click", () => {
+      if (!confirm("確定要重設無尾熊學習手札的所有紀錄嗎？")) return;
+      clearInterval(countdownInterval);
+      isStudying = false;
+      isManualBrowsing = false;
+      tempPageKey = null;
+      state = { ...defaultState, logs: ["已重新翻開全新的一本手札！"] };
+      saveState();
+      renderMeters();
+      renderTimer();
+      renderLogs();
+      syncPageToContext();
+    });
+
+    updateTimePeriodUI();
+    initTabs();
+    renderMeters();
+    renderTimer();
+    renderLogs();
+    syncPageToContext();
+  </script>
+</body>
+</html>
